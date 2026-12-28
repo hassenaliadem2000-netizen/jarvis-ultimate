@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080e1b">
+<title>JARVIS ULTIMATE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080e1b;color:#edf3ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:24px 20px 15px;border-bottom:1px solid #25334a}
+.brand{color:#ff9b32;font-size:12px;letter-spacing:4px}
+h1{font-size:27px;margin:8px 0}
+.sub{color:#8da2bd;font-size:13px}
+main{max-width:720px;margin:auto;padding:18px}
+.panel{background:#111c2e;border:1px solid #263750;border-radius:18px;padding:17px;margin-bottom:16px}
+.status{color:#61d9a5;font-size:12px}
+h2{font-size:17px;margin:0 0 13px}
+#chat{height:310px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.msg{padding:12px 14px;border-radius:14px;max-width:88%;white-space:pre-wrap;line-height:1.5;font-size:14px}
+.jarvis{background:#1a2a40;align-self:flex-start}
+.user{background:#a85d19;align-self:flex-end}
+.controls{display:flex;gap:8px;margin-top:12px}
+input,textarea{width:100%;background:#091323;border:1px solid #30435e;border-radius:11px;color:white;padding:13px;font:inherit;outline:none}
+button{border:0;border-radius:11px;padding:12px 15px;background:#ff962d;color:#101827;font-weight:700;font-size:14px}
+button.secondary{background:#243650;color:#edf3ff}
+button:active{opacity:.7}
+.controls input{min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid button{width:100%}
+.item{padding:10px 0;border-bottom:1px solid #263750;display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.item button{padding:6px 10px}
+small{color:#8da2bd}
+footer{text-align:center;color:#657b98;padding:20px;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">PERSONAL AI SYSTEM</div>
+  <h1>JARVIS ULTIMATE</h1>
+  <div class="sub">Good day, Hassen. Your assistant is ready.</div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="status" id="status">● Checking connection...</div>
+    <p class="sub">Your personal assistant · English · Private local storage</p>
+  </section>
+
+  <section class="panel">
+    <h2>AI Conversation</h2>
+    <div id="chat" aria-live="polite">
+      <div class="msg jarvis">Good day, Hassen. I am JARVIS. I can help with basic commands, notes and tasks in this first version.</div>
+    </div>
+    <div class="controls">
+      <input id="message" placeholder="Ask JARVIS something..." autocomplete="off">
+      <button id="send">Send</button>
+    </div>
+    <div class="controls">
+      <button class="secondary" id="voice">🎙 Speak</button>
+      <button class="secondary" id="speak">🔊 Read reply</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Quick Access</h2>
+    <div class="grid">
+      <button class="secondary" onclick="quick('What can you do?')">Capabilities</button>
+      <button class="secondary" onclick="quick('What time is it?')">Time</button>
+      <button class="secondary" onclick="quick('Show my tasks')">My tasks</button>
+      <button class="secondary" onclick="quick('Show my notes')">My notes</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Personal Notes</h2>
+    <textarea id="note" rows="3" placeholder="Write something to remember..."></textarea>
+    <div class="controls">
+      <button id="saveNote">Save note</button>
+    </div>
+    <div id="notes"></div>
+  </section>
+
+  <section class="panel">
+    <h2>My Tasks</h2>
+    <div class="controls">
+      <input id="task" placeholder="Add a task...">
+      <button id="addTask">Add</button>
+    </div>
+    <div id="tasks"></div>
+  </section>
+</main>
+
+<footer>JARVIS ULTIMATE · VERSION 1.0 · FOUNDATION BUILD</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let lastReply = "I am ready to help, Hassen.";
+
+function load(key){try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return []}}
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+function addMessage(text,who){
+  const el=document.createElement("div");
+  el.className="msg "+who;
+  el.textContent=text;
+  $("chat").appendChild(el);
+  $("chat").scrollTop=$("chat").scrollHeight;
+}
+function reply(text){
+  lastReply=text;
+  addMessage(text,"jarvis");
+}
+function quick(text){$("message").value=text;sendMessage()}
+
+function sendMessage(){
+  const text=$("message").value.trim();
+  if(!text)return;
+  $("message").value="";
+  addMessage(text,"user");
+  const q=text.toLowerCase();
+  let answer="I can help with basic commands, notes and tasks right now. Advanced AI answers require an online AI connection, which we will add in a later stage.";
+
+  if(q.includes("hello")||q.includes("good morning")||q.includes("good evening")){
+    answer="Hello, Hassen. How may I assist you?";
+  }else if(q.includes("your name")||q.includes("who are you")){
+    answer="I am JARVIS ULTIMATE, your personal assistant.";
+  }else if(q.includes("what can you do")||q.includes("capabilities")){
+    answer="I can save personal notes, manage tasks, tell you the time, and respond to basic commands. Online AI and advanced offline AI are not connected yet.";
+  }else if(q.includes("time")){
+    answer="The current time on your device is "+new Date().toLocaleTimeString()+".";
+  }else if(q.includes("date")){
+    answer="Today is "+new Date().toLocaleDateString()+".";
+  }else if(q.includes("show my notes")||q.includes("my notes")){
+    const notes=load("jarvis_notes");
+    answer=notes.length?notes.map((n,i)=>(i+1)+". "+n).join("\n"):"You have no saved notes yet.";
+  }else if(q.includes("show my tasks")||q.includes("my tasks")){
+    const tasks=load("jarvis_tasks");
+    answer=tasks.length?tasks.map((t,i)=>(i+1)+". "+(t.done?"✓ ":"○ ")+t.text).join("\n"):"You have no saved tasks.";
+  }else if(q.includes("thank")){
+    answer="You're welcome, Hassen. Always ready to assist.";
+  }else if(q.includes("offline")){
+    answer="Your saved notes and tasks are stored locally on this device. Advanced AI is not yet available offline.";
+  }
+  reply(answer);
+}
+$("send").onclick=sendMessage;
+$("message").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
+
+$("saveNote").onclick=()=>{
+  const value=$("note").value.trim();
+  if(!value)return;
+  const notes=load("jarvis_notes");
+  notes.push(value);save("jarvis_notes",notes);
+  $("note").value="";renderNotes();
+};
+function renderNotes(){
+  $("notes").replaceChildren();
+  load("jarvis_notes").forEach((n,i)=>{
+    const row=document.createElement("div");row.className="item";
+    const span=document.createElement("span");span.textContent=n;
+    const btn=document.createElement("button");btn.className="secondary";btn.textContent="Delete";
+    btn.onclick=()=>{const a=load("jarvis_notes");a.splice(i,1);save("jarvis_notes",a);renderNotes()};
+    row.append(span,btn);$("notes").append(row);
+  });
+}
+$("addTask").onclick=()=>{
+  const value=$("task").value.trim();if(!value)return;
+  const tasks=load("jarvis_tasks");tasks.push({text:value,done:false});
+  save("jarvis_tasks",tasks);$("task").value="";renderTasks();
+};
+function renderTasks(){
+  $("tasks").replaceChildren();
+  load("jarvis_tasks").forEach((t,i)=>{
+    const row=document.createElement("div");row.className="item";
+    const span=document.createElement("span");span.textContent=(t.done?"✓ ":"○ ")+t.text;
+    const btn=document.createElement("button");btn.className="secondary";btn.textContent=t.done?"Undo":"Done";
+    btn.onclick=()=>{const a=load("jarvis_tasks");a[i].done=!a[i].done;save("jarvis_tasks",a);renderTasks()};
+    const del=document.createElement("button");del.className="secondary";del.textContent="×";
+    del.onclick=()=>{const a=load("jarvis_tasks");a.splice(i,1);save("jarvis_tasks",a);renderTasks()};
+    row.append(span,btn,del);$("tasks").append(row);
+  });
+}
+$("voice").onclick=()=>{
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){alert("Voice recognition is not supported here. You can use your iPhone keyboard microphone.");return}
+  const r=new Recognition();r.lang="en-US";r.interimResults=false;
+  r.onresult=e=>{$("message").value=e.results[0][0].transcript;sendMessage()};
+  r.onerror=()=>alert("Voice recognition is unavailable. Try your keyboard microphone.");
+  r.start();
+};
+$("speak").onclick=()=>{
+  if(!("speechSynthesis" in window)){alert("Speech output is not supported here.");return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(lastReply);u.lang="en-US";speechSynthesis.speak(u);
+};
+function connection(){
+  $("status").textContent=navigator.onLine?"● Internet connection available":"● Offline mode";
+}
+window.addEventListener("online",connection);
+window.addEventListener("offline",connection);
+connection();renderNotes();renderTasks();
+</script>
+</body>
+</html>
